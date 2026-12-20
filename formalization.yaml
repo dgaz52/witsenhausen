@@ -23,7 +23,7 @@ sources:
     license: unknown
     author_endorsement: participated
 related_formalizations:
-  - id: "WitsenhausenOptimalControl, Lean 4.36.0, 60-module edition by David Ganz"
+  - id: "David Ganz, Lean 4.36.0 formalization of Hexagon 2612.02440v1, original 60-module edition"
     relationship: adapts
     note: >-
       This edition includes the proof sources, converts them to Lean modules
