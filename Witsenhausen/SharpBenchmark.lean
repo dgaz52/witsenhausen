@@ -354,7 +354,7 @@ theorem margin {T : ℕ → ℕ} (h : Rational.Budget.Close T)
   have hl := weighted_lower (fun j => (Rational.Budget.reflected T j : ℝ)) hall
   dsimp only at hl
   apply lt_of_lt_of_le _ hl
-  have hpi : √(2*π) ≤ 2.506628274631 :=
+  have hpi : √(2*π) ≤ 2.506628274631001 :=
     Real.sqrt_le_iff.mpr ⟨by norm_num,by linarith [pi_lt_d20]⟩
   unfold allowance
   rw [lt_sub_iff_add_lt,lt_div_iff₀ (by positivity)]

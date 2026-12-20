@@ -1,0 +1,39 @@
+name: Verify corrected benchmark from retained proofs
+on:
+  push:
+    branches: [main]
+    paths: ['Witsenhausen/SharpBenchmark.lean']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  final:
+    if: github.event.before == '173f0783160ac689229d929ecbfe1e0af016e4ad'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check that all imported proofs and build inputs match the original run
+        run: |
+          test "$(git rev-parse HEAD^)" = "173f0783160ac689229d929ecbfe1e0af016e4ad"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude)Witsenhausen/SharpBenchmark.lean' ':(exclude).github/workflows/benchmark-final.yml'
+          python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          build: false
+          lint: false
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: .lake/build/lib/lean
+          github-token: ${{ github.token }}
+          run-id: 50670120501
+          pattern: proof-*
+          merge-multiple: true
+      - run: lake env python3 scripts/check-benchmark.py 'final'
