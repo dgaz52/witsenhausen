@@ -118,4 +118,8 @@ alignment:
         Specifies all eight functions in definition_names by explicit formulas,
         coordinate or field equations, or base and successor equations.
         This handles differences in auxiliary names across Lean modules.
-acknowledgements: "Lean, Mathlib and the Palomar template."
+acknowledgements: >-
+  Lean, Mathlib and the Palomar template. See the README for prior
+  constructive work by Zixuan He, Wentao Li and ChatGPT, Joseph M. Shunia
+  and Kaiqing Zhang, and for the residue method of Gökhan Mergen and
+  related benchmark certificates.

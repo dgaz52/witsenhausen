@@ -2,6 +2,51 @@
 
 David Ganz · [Hexagon 2612.02440, version 1](https://hexagonmath.org/2612.02440) · [Apache-2.0](LICENSE)
 
+This repository formalizes a constructive solution of the scalar Gaussian
+problem in Lean 4. For positive rational parameters, a single finite solver
+returns a cost estimate and two policies. At precision p ≥ 1, the cost
+estimate is within 2⁻ᵖ of the global minimum and the policies cost at most
+2⁻ᵖ above it. As p increases, the entire sequence of realized actions
+converges in mean square to an optimal pair, even if several pairs minimize
+the cost.
+
+The exact value is specified by a convergent series. The error bound controls
+cost. It gives no stopping rule for how close the policies are to their limit.
+
+**Verified revision** · [60eb0222](https://github.com/dgaz52/witsenhausen/commit/60eb0222cbd3e7b4060e82d9401a6507988034ff)
+passed both the [six Lean comparisons](https://github.com/dgaz52/witsenhausen/actions/runs/50594874377)
+and the [separate benchmark proof](https://github.com/dgaz52/witsenhausen/actions/runs/50594887570).
+
+## Contribution and priority
+
+Earlier work already gives constructive solutions and Lean proofs of global
+optimality. We claim neither the first constructive solution nor the first
+Lean formalization of the problem.
+
+**In Lean**, the distinguishing feature is what the solver takes as input.
+Given only rational k, σ and a natural number p, it generates the search
+space, builds the numerical tables, selects a policy and returns a rational
+cost. The error and convergence theorems apply to those very outputs.
+No complete candidate list has to be supplied. We found no earlier public
+Lean implementation combining all these features in our literature search
+through December 20, 2026. We make no claim about who first completed a
+verified build.
+
+**In the paper**, [Theorem 3.1 and §3.5](https://hexagonmath.org/pdf/2612.02440v1#page=17)
+give a stronger running-time result. For fixed positive rational parameters,
+the same construction achieves the two cost guarantees and selects one
+converging sequence of policy pairs in $2^{O_{k,\sigma}(p\log(p+2))}$
+bit operations per precision level. We found no earlier statement combining
+that time bound with convergence of both realized actions to one optimizer
+without a uniqueness assumption. Li's earlier manuscript already gives
+the time bound for computing a value enclosure and a near-optimal pair.
+The faster algorithm and its runtime proof are outside the Lean comparison.
+
+See [Prior and related work](#prior-and-related-work) for the comparisons
+behind these qualified observations.
+
+## Problem
+
 Let U and V be independent standard Gaussian variables and set X = σU.
 The first controller moves X to T = X + u₁(X). The second sees T + V and
 moves T to T + u₂(T + V). For positive k and σ, minimize
@@ -143,11 +188,12 @@ remains open. No end-to-end runtime guarantee is claimed.
 
 ## Additional numerical benchmark
 
-[SharpBenchmark.lean](Witsenhausen/SharpBenchmark.lean) targets the interval
+[SharpBenchmark.lean](Witsenhausen/SharpBenchmark.lean) proves the interval
 `0.1561947 < controlMinCost (1/25) 5 < 0.16692231010542374877`.
 This is a separate numerical enclosure for one choice of parameters.
-Its verification is pending until the full workflow succeeds on the commit
-being considered.
+The [successful benchmark run](https://github.com/dgaz52/witsenhausen/actions/runs/50594887570)
+checked both endpoints. The upper bound improves the one stated in
+[Theorem 10.1](https://hexagonmath.org/pdf/2612.02440v1#page=59).
 
 In GitHub Actions, choose **Verify full benchmark** and **Run workflow**.
 The common job compiles shared modules, including the supplementary results.
@@ -176,6 +222,61 @@ On push, **Verify Lean formalization** runs the default build and Comparator
 on GitHub Actions. This checks the six targets separately from the benchmark.
 Use the output for the exact commit under review. A successful local check
 does not imply registration by [Palomar](https://palomar-registry.org/).
+
+## Prior and related work
+
+The chronology below concerns public manuscripts and source releases.
+A manuscript date alone cannot establish discovery order. Some authors
+write the effort weight as k², so their k = 0.2 corresponds to k = 1/25 here.
+
+### Existence, structure and approximation
+
+- [H. S. Witsenhausen (1968)](https://doi.org/10.1137/0306011) introduced
+  the problem and proved existence of an optimal pair.
+  [Wu and Verdú](https://skoge.folk.ntnu.no/prost/proceedings/cdc-ecc-2011/data/papers/1145.pdf)
+  developed the optimal transport formulation.
+- [Saldi, Yüksel and Linder](https://arxiv.org/abs/1511.04657) proved
+  that finite-model approximations yield arbitrarily small excess cost.
+  [Q. Zhu](https://arxiv.org/abs/2609.18992) studied finite-support
+  approximations and optimal limits. [Lu and Li](https://arxiv.org/abs/2610.25853)
+  studied the exact boundary of linear optimality.
+
+### Constructive solutions and formalizations
+
+- Zixuan He's [December 4](https://api.datacite.org/dois/10.5281/zenodo.24803502)
+  and [December 10](https://api.datacite.org/dois/10.5281/zenodo.25040081)
+  abstracts describe certified two-sided approximations and selection of
+  an attaining law at the classical benchmark.
+- Wentao Li and ChatGPT's [December 11 manuscript](https://github.com/VictorLiwentao/math/blob/73dcbc6daecd66bd8026f3d012ab3719b6b17dee/docs/research-notes/witsenhausen-counterexample/witsenhausen.pdf)
+  gives a convergent selection in §5 and a fast finite search in Theorem 6.1.
+  The [December 12 Lean release](https://github.com/VictorLiwentao/witsenhausen-counterexample/tree/f7f1daf22ebe6c677921c6910c137c94a61e05e4)
+  treats positive parameters, value bounds, a selected optimizer and paths
+  describing all optima. Its [rational search](https://github.com/VictorLiwentao/witsenhausen-counterexample/blob/dec06ee30c4fd47e7fa9406110083f1748aea2f0/SolvedProblems/WitsenhausenExact.lean#L45-L56)
+  accepts a complete list. The project proves such lists exist.
+- [Joseph M. Shunia's December 12 formalization](https://github.com/jshunia/autoresearch/tree/92bc83aa2101a38cd76e77697200c143455795a7/ProofAtlas-422/lean)
+  proves the value and globally optimal controls in the original variables.
+  The project describes which finite-search estimates and applications
+  of its abstract selection lemma are established in the paper.
+- [Kaiqing Zhang](https://doi.org/10.5281/zenodo.25402366) independently
+  constructs optimal controls with whole-sequence mean-square convergence
+  and characterizes all optimal pairs. The [Lean development](https://github.com/kzhang66/kzhang66.github.io/blob/f0e003c66effc42237cb3acd7bde676f989f5a29/assets/Lean/selected/V14Theorem31.lean)
+  includes rational computation and a bit-cost result in its own model.
+  The [draft chronology](https://github.com/kzhang66/kzhang66.github.io/blob/f0e003c66effc42237cb3acd7bde676f989f5a29/assets/Witsenhausen-Counterexample/Previous%20versions/Timeline.md)
+  records overlapping work before the public release. We do not claim
+  priority for whole-sequence convergence or characterization of all optima.
+
+### Benchmark certificates
+
+The lower bound extends the residue relaxation credited in Chapter 10 to
+Gökhan Mergen. The [updated note](https://www.gokhanmergen.com/agentic-information-theory/papers/witsenhausen-certified-lower-bound.html)
+is by Gökhan Mergen, Vineeth S. Varma and Hassan Munif.
+Related work includes [Munif, Mergen, Varma, Lasaulce and Zhu](https://github.com/hassanmunif/witsenhausen-scalar-certificates),
+[Quartz, Shevchenko, De Sterck and Liu](https://arxiv.org/abs/2612.29310)
+and their [refined numerical comparison](https://github.com/UnicornMayo/witsenhausen-counterexample/tree/0f0d8103cbfe31fa2babbee5d7fe004338ef4ee3/verification).
+[Aram Valafar](https://github.com/Aram-Valafar/witsenhausen-counterexample)
+reports uniqueness and a 30-place result at the classical benchmark.
+Those external results are outside this repository's verification.
+We do not claim the tightest numerical interval or uniqueness.
 
 ## Authorship and review
 
