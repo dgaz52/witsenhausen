@@ -12,7 +12,7 @@ public import Witsenhausen.OrderTransfer
 namespace Witsenhausen.Numeric
 open FiniteRule
 
-private theorem mesh_size (x n : ℕ) :
+theorem mesh_size (x n : ℕ) :
     2*(x:ℝ)/(max 1 (2*x*2^n) : ℕ) ≤ ((1 / 2^n:ℚ):ℝ) := by
   push_cast
   rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
