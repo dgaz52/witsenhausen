@@ -76,10 +76,4 @@ theorem pass_iff (hp : 1 ≤ p) (s : ℕ → Bool) :
   push_cast
   rfl
 
-private def exampleTable : Data 2 3 0 1 :=
-  ⟨by decide, fun _ => 1/2, fun i j => if i.val = 1 then j.val else 0,
-    fun r j q => (r 0).val + (if j.val = 2 then 1 else 0) + q.val⟩
-
-#eval (value exampleTable, policy exampleTable (fun _ => 0) 0, pass exampleTable 1 (fun _ => 1))
-
 end Witsenhausen.RationalTables
