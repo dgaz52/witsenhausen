@@ -17,7 +17,7 @@ theorem policy_bins (J : Finset ι) (A B : ι → Set ℝ)
     witsCost (1/25) 5 f (fun y => clip40 (g y)) ≤
       (∫ x in Icc (-40:ℝ) 40, sourceDensity x * effort f x) +
       (∑ i ∈ J, ∫ x in Icc (-40:ℝ) 40 ∩ A i, sourceDensity x *
-        ∫ y in B i, gaussianPDFReal 0 1 (y-f x) * (f x-g y)^2) + 4/10^12 := by
+        ∫ y in B i, gaussianPDFReal 0 1 (y-f x) * (f x-g y)^2) + 221/10^14 := by
   let S := Icc (-8:ℝ) 8
   let F (u : ℝ) := effort f (5*u) + risk g (f (5*u))
   let H (i : ι) (u : ℝ) := activeRisk f g (A i) (B i) (5*u)
@@ -36,13 +36,13 @@ theorem policy_bins (J : Finset ι) (A B : ι → Set ℝ)
     active_int hf hg hF hL (ha i hi) (hb i hi)
   have hk := integrable_finsetSum J hj
   have hc := integrable_const (μ := stdGauss) (1/10^13:ℝ)
-  have ht : (∫ u in Sᶜ, F u ∂stdGauss) ≤ 3/10^12 := by
+  have ht : (∫ u in Sᶜ, F u ∂stdGauss) ≤ 211/10^14 := by
     rw [show Sᶜ = {u : ℝ | 8 < |u|} by
       ext u; simp only [S,mem_compl_iff,mem_Icc,mem_ofPred_eq,← abs_le,not_le]]
     exact (setIntegral_mono_on hi.integrableOn
       (integrable_sq_stdGauss.add (integrable_const 1600)).integrableOn
       (measurableSet_lt measurable_const continuous_abs.measurable)
-      (fun u h => outside hout hg u h)).trans source_tail
+      (fun u h => outside hout hg u h)).trans source_tail_refined
   have hm : (∫ u in S, F u ∂stdGauss) ≤ (∫ u in S, effort f (5*u) ∂stdGauss) +
       (∑ i ∈ J, ∫ u in S, H i u ∂stdGauss) + 1/10^13 := by
     have hb' : Integrable (fun u => effort f (5*u) + (∑ i ∈ J, H i u) + 1/10^13) stdGauss :=
@@ -85,7 +85,7 @@ theorem policy_upper {f g a : ℝ → ℝ} {L : ℝ}
     witsCost (1/25) 5 f (fun y => clip40 (g y)) ≤
       (∫ x in Icc (-40:ℝ) 40, sourceDensity x * effort f x) +
       (∑ j ∈ binIndex, ∫ x in Icc (-40:ℝ) 40 ∩ matching a j, sourceDensity x *
-        ∫ y in observationBin j, gaussianPDFReal 0 1 (y-f x) * (f x-g y)^2) + 4/10^12 := by
+        ∫ y in observationBin j, gaussianPDFReal 0 1 (y-f x) * (f x-g y)^2) + 221/10^14 := by
   apply policy_bins binIndex (matching a) observationBin
     (fun _ _ => measurableSet_le (continuous_abs.measurable.comp (measurable_const.sub ha)) measurable_const)
     (fun _ _ => measurableSet_Icc) hf hg hF hL hout
@@ -105,7 +105,7 @@ theorem benchmark_admissible : controlAdmissible 5 benchmarkFirst benchmarkSecon
 open RationalIntegration RationalIntegration.Dense
 
 theorem benchmark_policy_bound :
-    controlCost (1/25) 5 benchmarkFirst benchmarkSecond ≤ (halfBound:ℝ) := by
+    controlCost (1/25) 5 benchmarkFirst benchmarkSecond ≤ (halfBound:ℝ) - 179/10^14 := by
   rw [controlCost_eq_witsCost,← bound_reflected,← bound_eq]
   simp only [benchmarkFirst,benchmarkSecond,neg_neg, add_sub_cancel, add_sub_cancel_right, show ∀ x y : ℝ, x+(y-x) = y by intros; ring]
   unfold total
@@ -113,6 +113,7 @@ theorem benchmark_policy_bound :
   apply (policy_upper Encoder.state_measurable Decoder.raw_measurable Encoder.center_measurable
     (fun x => (Encoder.state_bounds x).1) Decoder.raw_bound Encoder.state_zero
     (fun x _ => (Encoder.state_bounds x).2)).trans
-  exact add_le_add (add_le_add firstTotal_upper secondTotal_upper) le_rfl
+  apply (add_le_add (add_le_add firstTotal_upper secondTotal_upper) (le_refl (221/10^14:ℝ))).trans
+  linarith
 
 end Witsenhausen.UpperCertificate

@@ -188,12 +188,17 @@ remains open. No end-to-end runtime guarantee is claimed.
 
 ## Additional numerical benchmark
 
-[SharpBenchmark.lean](Witsenhausen/SharpBenchmark.lean) proves the interval
+At [revision 60eb0222](https://github.com/dgaz52/witsenhausen/blob/60eb0222cbd3e7b4060e82d9401a6507988034ff/Witsenhausen/SharpBenchmark.lean), Lean verified the interval
 `0.1561947 < controlMinCost (1/25) 5 < 0.16692231010542374877`.
 This is a separate numerical enclosure for one choice of parameters.
 The [successful benchmark run](https://github.com/dgaz52/witsenhausen/actions/runs/50594887570)
 checked both endpoints. The upper bound improves the one stated in
 [Theorem 10.1](https://hexagonmath.org/pdf/2612.02440v1#page=59).
+
+The [revised benchmark](Witsenhausen/SharpBenchmark.lean) targets the tighter
+interval `0.15619554276 < controlMinCost (1/25) 5 < 0.16692231010363374877`.
+Treat the revised endpoints as provisional unless **Verify full benchmark**
+has passed on the revision under consideration.
 
 In GitHub Actions, choose **Verify full benchmark** and **Run workflow**.
 The common job compiles shared modules, including the supplementary results.
@@ -222,6 +227,20 @@ On push, **Verify Lean formalization** runs the default build and Comparator
 on GitHub Actions. This checks the six targets separately from the benchmark.
 Use the output for the exact commit under review. A successful local check
 does not imply registration by [Palomar](https://palomar-registry.org/).
+
+## Supplementary policy construction
+
+[PhysicalSelection](Witsenhausen/PhysicalSelection.lean) breaks ties using
+decoder observations. [CountScore](Witsenhausen/CountScore.lean) expresses
+the selection scores using countable infima and suprema.
+[PrescribedPolicy](Witsenhausen/PrescribedPolicy.lean) states global optimality
+of the resulting benchmark controls and relates their cost to the rational
+series. This selection uses classical choice. It does not establish uniqueness
+or provide a finite evaluation bound for the limiting pair.
+
+These supplementary statements are separate from the six comparison targets.
+Check [Verify prescribed policy](https://github.com/dgaz52/witsenhausen/actions/workflows/policy.yml)
+for the build and axiom audit on the relevant revision.
 
 ## Prior and related work
 

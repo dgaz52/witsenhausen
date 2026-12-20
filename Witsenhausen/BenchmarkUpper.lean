@@ -49,8 +49,9 @@ theorem benchmark_interval :
   ⟨by linarith only [GaussianOverlap.benchmark_lower],by linarith only [benchmark_upper]⟩
 
 theorem benchmark_policy_cost :
-    controlCost (1/25) 5 benchmarkFirst benchmarkSecond < 0.16692231010542374877 := by
-  apply lt_of_lt_of_le _ cost_sum
+    controlCost (1/25) 5 benchmarkFirst benchmarkSecond < 0.16692231010363374877 := by
+  apply lt_of_lt_of_le _ (show (13483541076556754018:ℝ)/10^20 + (remainder:ℝ) - 179/10^14 ≤
+      0.16692231010363374877 by linarith only [cost_sum])
   apply benchmark_policy_bound.trans_lt
   have h (i : ℕ) (hi : i ∈ Finset.range 7) :
       (secondCost (7+i):ℝ) ≤ shortCost (7+i) + (1/10^18:ℝ) := by
@@ -63,6 +64,12 @@ theorem benchmark_policy_cost :
   rw [Finset.sum_add_distrib]
   push_cast at hs he ⊢
   linarith only [hs,he]
+
+theorem benchmark_upper_refined :
+    controlMinCost (1/25) 5 < 0.16692231010363374877 := by
+  apply lt_of_le_of_lt _ benchmark_policy_cost
+  rw [controlMinCost_eq_JStar, controlCost_eq_witsCost]
+  exact JStar_le_witsCost (by norm_num) ((controlAdmissible_iff _ _ _).mp benchmark_admissible)
 
 theorem benchmark_gap (a c : ℝ) :
     controlCost (1/25) 5 benchmarkFirst benchmarkSecond + 0.79307768989457625123 <

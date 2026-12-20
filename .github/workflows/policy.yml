@@ -1,0 +1,46 @@
+name: Verify prescribed policy
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Witsenhausen/PhysicalSelection.lean'
+      - 'Witsenhausen/CountScore.lean'
+      - 'Witsenhausen/PrescribedPolicy.lean'
+      - '.github/workflows/policy.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          build: false
+          lint: false
+          test: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: Build policy and dependencies
+        run: lake build Witsenhausen.PrescribedPolicy
+      - name: Audit global comparison and exact cost
+        run: |
+          lake env lean --stdin <<'LEAN'
+          import Witsenhausen.PrescribedPolicy
+          import Lean
+          #print axioms Witsenhausen.PhysicalSelection.optimal_controls
+          open Lean in
+          run_cmd do
+            for n in #[`Witsenhausen.PhysicalSelection.optimal_controls,
+                       `Witsenhausen.PhysicalSelection.prescribed,
+                       `Witsenhausen.PhysicalSelection.canonical,
+                       `Witsenhausen.PhysicalSelection.countScore_eq] do
+              for ax in ← Lean.collectAxioms n do
+                unless #[`propext, `Classical.choice, `Quot.sound].contains ax do
+                  throwError "Unexpected axiom {ax} in {n}"
+          LEAN
