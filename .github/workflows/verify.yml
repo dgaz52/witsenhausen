@@ -28,3 +28,38 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the toolchain's lake comparator
         run: bash scripts/verify-comparator.sh
+
+  refinements:
+    name: Check shared receiver and posterior lemmas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          build: false
+          lint: false
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compile the new modules and check theorem axioms
+        run: lake env python3 scripts/check-refinements.py
+  numerical:
+    name: Replay interval arithmetic (separate from Lean)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check shared receiver estimates and feasible sender price
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arb"
+          source "$RUNNER_TEMP/arb/bin/activate"
+          python -m pip install --only-binary=:all: python-flint==0.9.0
+          python scripts/shared-tail.py
+          curl -fsSL --retry 3 --max-time 120 https://raw.githubusercontent.com/UnicornMayo/witsenhausen-counterexample/0f0d8103cbfe31fa2babbee5d7fe004338ef4ee3/verification/current/checks/Upper.py -o "$RUNNER_TEMP/Upper.py"
+          python -X utf8 scripts/sender-price.py "$RUNNER_TEMP/Upper.py"

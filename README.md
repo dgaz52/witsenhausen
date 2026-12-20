@@ -297,6 +297,32 @@ reports uniqueness and a 30-place result at the classical benchmark.
 Those external results are outside this repository's verification.
 We do not claim the tightest numerical interval or uniqueness.
 
+## Shared receiver and posterior estimates
+
+The new lemmas do not change the benchmark theorem or the Palomar targets.
+The push workflow checks the refinement modules and audits their named
+theorems separately. A second job runs two interval arithmetic checks.
+A successful arithmetic job does not certify the interval in Lean.
+
+* The lower calculation uses the retained comparison, profile data and band
+  geometry in [Valafar's global optimality analysis](https://github.com/Aram-Valafar/witsenhausen-counterexample/blob/21da23da3d27dd93b80acfa446b0d8491319ad6b/research/papers/global-optimality/global-optimality.tex).
+  The receiver must serve both the retained source and its tails. The Lean
+  arguments cover quadratic loss sharing, integration over the source and observations, profile control, a two-branch
+  lower envelope and its integral. The application to the optimal signal,
+  comparison data and numerical inequalities still require proofs.
+* The upper calculation reads the two sender arrays of
+  [Quartz et al.](https://arxiv.org/abs/2612.29310) after checking a pinned
+  digest. The posterior estimates address the complex denominator.
+  The continuum quadrature transfer, error bounds and numerical evaluation
+  are outside the Lean result.
+
+With those inputs the candidate interval has width below 9.06 × 10⁻³².
+The exact conditional comparisons and rounding appear in
+[BoundComparison.lean](Witsenhausen/BoundComparison.lean).
+For a local replay use the pinned toolchain and Mathlib cache, then run
+`lake env python3 scripts/check-refinements.py`. The numerical job in
+[verify.yml](.github/workflows/verify.yml) lists the arithmetic commands.
+
 ## Authorship and review
 
 David Ganz supplied the mathematical source and directed the project.
