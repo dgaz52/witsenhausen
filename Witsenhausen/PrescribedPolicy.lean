@@ -3,6 +3,7 @@ public import Witsenhausen.CountScore
 public import Witsenhausen.ExecutableSolution
 public import Witsenhausen.OptimalStrategiesAndCost
 public import Mathlib.Data.Rat.Encodable
+public import Mathlib.Topology.DenseEmbedding
 public import Mathlib.Topology.Algebra.Order.Archimedean
 @[expose] public section
 
@@ -11,14 +12,14 @@ noncomputable section
 open Set MeasureTheory
 namespace Witsenhausen.PhysicalSelection
 
-def obs (i : ℕ) : ℝ := ((Encodable.decode ℚ i).getD 0 : ℚ)
+def obs (i : ℕ) : ℝ := ((Encodable.decode i : Option ℚ).getD 0 : ℚ)
 
 theorem obs_dense : DenseRange obs := by
   apply (Rat.denseRange_cast : DenseRange ((↑) : ℚ → ℝ)).mono
   rintro _ ⟨q,rfl⟩
   exact ⟨Encodable.encode q, by simp [obs]⟩
 
-private theorem obs_set : Dense (range obs) := obs_dense
+theorem obs_set : Dense (range obs) := obs_dense
 
 def readout (k σ : ℝ) (d : ℕ → C) (i : ℕ) : ℝ :=
   countScore d (probes k σ obs) (i+1) (probes k σ obs (i+1))
@@ -45,10 +46,8 @@ theorem prescribed {k σ : ℝ} (hk : 0 < k) (hs : 0 ≤ σ) {d : ℕ → C}
   have hB : 0 ≤ 2+2*σ := by linarith
   have hq (n : ℕ) : Continuous (q n) := by
     cases n with
-    | zero => exact continuousOn_iff_continuous_domRestrict.mp
-        (continuousOn_M_val hk hB σ (2+2*σ+2*σ^2))
-    | succ i => exact continuousOn_iff_continuous_domRestrict.mp
-        (continuousOn_g_c_code (2+2*σ) (2+2*σ+2*σ^2) (obs i))
+    | zero => exact continuousOn_iff_continuous_domRestrict.mp (continuousOn_M_val hk hB σ (2+2*σ+2*σ^2))
+    | succ i => exact continuousOn_iff_continuous_domRestrict.mp (continuousOn_g_c_code (2+2*σ) (2+2*σ+2*σ^2) (obs i))
   obtain ⟨z,⟨hz,ho,he,hall⟩,_⟩ := canonical hk hs obs_dense
   have hread (i : ℕ) : z.2 (obs i) = readout k σ d i := by
     exact (hz.2.1 i).trans (countScore_eq hd hq (i+1) _ (hq (i+1))).symm
