@@ -141,7 +141,23 @@ individual optimal policy, a closed form or practical running time.
 budget. Proving that every operation of the implementation fits that budget
 remains open. No end-to-end runtime guarantee is claimed.
 
-## Reproduction
+## Additional numerical benchmark
+
+[SharpBenchmark.lean](Witsenhausen/SharpBenchmark.lean) targets the interval
+`0.1561947 < controlMinCost (1/25) 5 < 0.16692231010542374877`.
+This is a separate numerical enclosure for one choice of parameters.
+Its verification is pending until the full workflow succeeds on the commit
+being considered.
+
+In GitHub Actions, choose **Verify full benchmark** and **Run workflow**.
+The common job compiles shared modules, including the supplementary results.
+Each of 41 parallel jobs checks one knot with 18 layers. The final job
+imports the compiled modules from that run, checks the combined result
+and audits the axioms of the lower bound and interval theorems.
+The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The workflow uses temporary compiled artifacts. Rerun all jobs if they expire.
+
+## Reproduction of the six comparison targets
 
 Use Lean 4.36.0 and the Mathlib commit in [lake-manifest.json](lake-manifest.json).
 From the repository root, run the following on Linux with Git, Elan, Python 3
@@ -156,7 +172,8 @@ bash scripts/verify-comparator.sh
 
 The six deliberate theorem proof holes in Challenge are expected. No solution proof
 may use a proof hole or an axiom beyond propext, Classical.choice and Quot.sound.
-The verification workflow runs the build and Comparator on GitHub Actions.
+On push, **Verify Lean formalization** runs the default build and Comparator
+on GitHub Actions. This checks the six targets separately from the benchmark.
 Use the output for the exact commit under review. A successful local check
 does not imply registration by [Palomar](https://palomar-registry.org/).
 

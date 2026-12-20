@@ -16,6 +16,9 @@ jobs:
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           build: true
+          lint: false
+          test: false
+          use-github-cache: false
       - name: Install bubblewrap for lake comparator's sandbox
         # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
         # which `bwrap` needs for the sandbox; the runner is disposable.
