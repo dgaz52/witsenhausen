@@ -1,0 +1,90 @@
+version: "v0.4"
+project:
+  name: "Optimal strategies and exact costs in Witsenhausen’s counterexample"
+  description: >-
+    Attainment, a rational series for the optimal value, and classification
+    of optimal additive controls for the scalar Gaussian problem.
+  authors: ["David Ganz"]
+  responsible_maintainers: ["David Ganz"]
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv: ["math.OC", "math.PR"]
+  msc2020: ["93E20", "49N30"]
+sources:
+  - title: "Optimal strategies and exact costs in Witsenhausen’s counterexample"
+    authors: ["David Ganz"]
+    id: "Hexagon 2612.02440v1"
+    type: preprint
+    location: "https://hexagonmath.org/2612.02440"
+    relationship: formalizes
+    note: "Theorem 2.1, with the comparison scope described below."
+    license: unknown
+    author_endorsement: participated
+related_formalizations:
+  - id: "WitsenhausenOptimalControl, Lean 4.36.0, 60-module edition by David Ganz"
+    relationship: adapts
+    note: >-
+      This edition includes the proof sources, converts them to Lean modules
+      and adds two independently stated comparison targets.
+status:
+  scope: >-
+    For positive real k and σ, the compared results give rational approximations
+    with absolute error at most 2^(-p) at p ≥ 1, an absolutely convergent
+    telescoping series, convergence of near-optimal controls to an attaining
+    pair and a characterization of all admissible optima up to null sets.
+    The executable solver and complexity estimates are outside the comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Claude", "Codex", "Gemini"]
+      framework: "AI-assisted Lean 4 development"
+      tool_setup: >-
+        All three systems contributed Lean code. Codex prepared the module
+        conversion, comparison statements, solution wrappers and release files.
+        Exact original model versions and division of work were not recorded here.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Local Lean checks. Model hardware unknown."
+      prompting_notes: >-
+        Formalize the Gaussian control results in Lean. Prepare a standalone
+        submission and check the correspondence of the comparison targets.
+  spend_usd: "not tracked"
+  notes: >-
+    David Ganz supplied the mathematical source and directed the project.
+    AI systems wrote Lean proofs. No human checked their accuracy or the
+    accuracy of the formal statements.
+fidelity:
+  divergences: >-
+    The comparison quantifies over approximating sequences. It does not
+    specify how to compute them. It characterizes codes by equality of their
+    conditional minimum value to the infimum, equivalent in the development
+    to passing every stage. The rational implementation uses its own sufficient
+    precision choices and Nat.pair ordering. End-to-end bit complexity is open.
+review:
+  status: unchecked
+  reviewers: []
+  notes: >-
+    No human reviewed the statements or proofs for accuracy. The earlier
+    source edition had a Lean kernel and axiom audit. It does not certify this
+    release or establish fidelity to the paper. The comparison targets were
+    inspected by Codex against the Lean declarations.
+alignment:
+  namespace: Witsenhausen
+  statements:
+    - source: "Theorem 2.1, value and attainment"
+      lean: Witsenhausen.exact_cost_and_attainment
+      module: Solution
+      status: adapted
+      note: "Existential formulation of the value series and policy limits."
+    - source: "Theorem 2.1, optimal policies"
+      lean: Witsenhausen.optimal_policy_classification
+      module: Solution
+      status: adapted
+      note: "Uses a minimizing bit stream and equality almost everywhere."
+acknowledgements: "Lean, Mathlib and the Palomar template."
