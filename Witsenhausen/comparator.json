@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Witsenhausen.exact_cost_and_attainment",
+    "Witsenhausen.optimal_policy_classification",
+    "Witsenhausen.Numeric.solve_correct",
+    "Witsenhausen.Numeric.all_solutions",
+    "Witsenhausen.Numeric.evaluate_controls",
+    "Witsenhausen.Numeric.construction_equations"
+  ],
+  "definition_names": [
+    "Witsenhausen.bitsToReal",
+    "Witsenhausen.linearEnvelope",
+    "Witsenhausen.RationalTables.Stage.rect",
+    "Witsenhausen.Numeric.first",
+    "Witsenhausen.Numeric.seriesE",
+    "Witsenhausen.Numeric.primitiveE",
+    "Witsenhausen.Numeric.adaptiveData",
+    "Witsenhausen.Numeric.Answer.first"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
