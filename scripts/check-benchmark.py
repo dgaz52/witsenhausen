@@ -11,14 +11,16 @@ out = Path(".lake/build/lib/lean")
 knots = [f"{i:02}" for i in range(41)]
 groups = {k: [] for k in ["common", *knots, "final"]}
 imports = {}
-for path in sorted(src.glob("*.lean")):
+sources = {}
+for path in [Path("Solution.lean"), *sorted(src.glob("*.lean"))]:
     name = path.stem
+    sources[name] = path
     match = re.fullmatch(r"(?:GridFrames|RowDone|ClosedKnot)(\d\d)(?:[A-J]|J\d+)?", name)
     group = match[1] if match else "final" if name == "SharpBenchmark" else "common"
     groups[group].append(name)
     imports[name] = re.findall(
-        rb"(?m)^[ \t]*(?:public +)?import +(?:all +)?Witsenhausen\.(\w+)", path.read_bytes())
-    imports[name] = [x.decode() for x in imports[name]]
+        rb"(?m)^[ \t]*(?:public +)?import +(?:all +)?(?:Witsenhausen\.(\w+)|(Solution)\b)", path.read_bytes())
+    imports[name] = [(local or root).decode() for local, root in imports[name]]
 for k in knots:
     required = {f"ClosedKnot{k}", *(f"RowDone{k}J{i}" for i in range(18)),
                 *(f"GridFrames{k}{letter}" for letter in "ABCDEFGHIJ")}
@@ -41,7 +43,7 @@ selected = set(groups[stage])
 os.environ["LEAN_PATH"] = str(out.resolve()) + os.pathsep + os.environ.get("LEAN_PATH", "")
 (out / src).mkdir(parents=True, exist_ok=True)
 def obj(name):
-    return out / src / (name + ".olean")
+    return out / sources[name].with_suffix(".olean")
 
 for n in order:
     if n not in selected:
@@ -50,7 +52,7 @@ for n in order:
         if not obj(dep).is_file():
             raise FileNotFoundError(obj(dep))
     print("Checking", n, flush=True)
-    subprocess.run(["lean", "-j2", "-o", obj(n), src / (n + ".lean")], check=True)
+    subprocess.run(["lean", "-j2", "-o", obj(n), sources[n]], check=True)
     if not obj(n).is_file():
         raise FileNotFoundError(obj(n))
 if stage == "final":
@@ -67,8 +69,9 @@ run_cmd do
         throwError "Unexpected axiom {ax} in {n}"
 """, text=True, check=True)
 else:
-    target = Path("artifacts") / src
-    target.mkdir(parents=True)
-    for p in (out / src).iterdir():
-        if p.name.split(".")[0] in selected:
+    for n in sorted(selected):
+        module = obj(n)
+        target = Path("artifacts") / module.parent.relative_to(out)
+        target.mkdir(parents=True, exist_ok=True)
+        for p in module.parent.glob(module.stem + ".*"):
             p.rename(target / p.name)
