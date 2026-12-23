@@ -4,9 +4,13 @@ permissions:
   contents: read
 jobs:
   comparator:
-    name: Check statement against solution
+    name: Compare Lean targets (${{ matrix.mode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [core, full]
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -19,6 +23,9 @@ jobs:
           lint: false
           test: false
           use-github-cache: false
+      - name: Build the numerical certificate for the full comparison
+        if: matrix.mode == 'full'
+        run: lake build BenchmarkSolution
       - name: Install bubblewrap for lake comparator's sandbox
         # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
         # which `bwrap` needs for the sandbox; the runner is disposable.
@@ -27,7 +34,7 @@ jobs:
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the toolchain's lake comparator
-        run: bash scripts/verify-comparator.sh
+        run: bash scripts/verify-comparator.sh "${{ matrix.mode }}"
 
   refinements:
     name: Check shared receiver and posterior lemmas

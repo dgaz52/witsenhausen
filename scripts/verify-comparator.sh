@@ -32,12 +32,12 @@ done
 # generated copy does the same, so the local check judges as the registry does.
 config=$(mktemp "${TMPDIR:-/tmp}/palomar-comparator.XXXXXX")
 trap 'rm -f "$config"' EXIT
-python3 - comparator.json "$config" "$prefix" <<'PY'
+python3 - comparator.json "$config" "$prefix" "${1:-full}" <<'PY'
 import json
 import pathlib
 import sys
 
-source, destination, prefix = sys.argv[1:]
+source, destination, prefix, mode = sys.argv[1:]
 try:
     config = json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
 except (OSError, UnicodeError, json.JSONDecodeError) as error:
@@ -49,6 +49,15 @@ if not isinstance(config, dict):
 if "external_kernels" in config:
     print(f"error: {source}: external_kernels is not a submitter field; Palomar rejects it", file=sys.stderr)
     raise SystemExit(1)
+if mode == "core":
+    if (config["solution_module"] != "BenchmarkSolution" or
+            config["theorem_names"][-1] != "Witsenhausen.sharp_benchmark" or
+            len(config["theorem_names"]) != 7):
+        raise SystemExit("Unexpected benchmark configuration")
+    config["solution_module"] = "Solution"
+    config["theorem_names"].pop()
+elif mode != "full":
+    raise SystemExit("Expected full or core")
 config.pop("enable_nanoda", None)
 config["external_kernels"] = {
     "nanoda": [f"{prefix}/bin/nanoda_bin"],

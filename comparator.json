@@ -1,13 +1,14 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "solution_module": "BenchmarkSolution",
   "theorem_names": [
     "Witsenhausen.exact_cost_and_attainment",
     "Witsenhausen.optimal_policy_classification",
     "Witsenhausen.Numeric.solve_correct",
     "Witsenhausen.Numeric.all_solutions",
     "Witsenhausen.Numeric.evaluate_controls",
-    "Witsenhausen.Numeric.construction_equations"
+    "Witsenhausen.Numeric.construction_equations",
+    "Witsenhausen.sharp_benchmark"
   ],
   "definition_names": [
     "Witsenhausen.bitsToReal",

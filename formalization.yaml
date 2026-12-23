@@ -6,6 +6,8 @@ project:
     with positive rational parameters. Its costs and policies converge to
     the minimum and an attaining pair. The results include finite policy
     evaluation and a classification of all optima up to null sets.
+    At effort coefficient 1/25 and source standard deviation 5, the global
+    minimum lies strictly between 0.15619554276 and 0.16692231010363374877.
   authors: ["David Ganz"]
   responsible_maintainers: ["David Ganz"]
   license: Apache-2.0
@@ -21,7 +23,7 @@ sources:
     type: preprint
     location: "https://hexagonmath.org/2612.02440"
     relationship: formalizes
-    note: "Theorem 2.1, with the comparison scope described below."
+    note: "Theorem 2.1 and a strengthened numerical interval for Theorem 10.1."
     license: unknown
     author_endorsement: participated
 related_formalizations:
@@ -29,7 +31,7 @@ related_formalizations:
     relationship: adapts
     note: >-
       This edition includes the proof sources, converts them to Lean modules
-      and adds six independently stated comparison targets.
+      and adds seven independently stated comparison targets.
 status:
   scope: >-
     For positive rational k and σ, the comparison fixes the algorithm and
@@ -39,6 +41,9 @@ status:
     inputs the finite first action is exact and the second is enclosed to
     width below 2^(-d) for every natural d. The existential series, attainment
     and policy classification also hold for positive real parameters.
+    The seventh theorem certifies both strict bounds for the classical
+    benchmark. The finer conditional interval and separate arithmetic
+    replays are outside the comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -53,7 +58,8 @@ automation:
         Codex also wrote the evaluation degree and the finite policy
         evaluation proof using the earlier rational enclosure lemmas.
         Codex added defining equations for the eight functions marked
-        in the Comparator configuration.
+        in the Comparator configuration. Codex added the benchmark target
+        using the existing Lean certificate for both endpoints.
         Exact original model versions and division of work were not recorded here.
       cost:
         wall_time: "not tracked"
@@ -118,6 +124,11 @@ alignment:
         Specifies all eight functions in definition_names by explicit formulas,
         coordinate or field equations, or base and successor equations.
         This handles differences in auxiliary names across Lean modules.
+    - source: "Theorem 10.1, strengthened numerical enclosure"
+      lean: Witsenhausen.sharp_benchmark
+      module: Witsenhausen.SharpBenchmark
+      status: proved
+      note: "Strict lower and upper bounds on controlMinCost (1/25) 5."
 acknowledgements: >-
   Lean, Mathlib and the Palomar template. See the README for prior
   constructive work by Zixuan He, Wentao Li and ChatGPT, Joseph M. Shunia

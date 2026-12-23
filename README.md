@@ -13,9 +13,10 @@ the cost.
 The exact value is specified by a convergent series. The error bound controls
 cost. It gives no stopping rule for how close the policies are to their limit.
 
-**Verified revision** · [60eb0222](https://github.com/dgaz52/witsenhausen/commit/60eb0222cbd3e7b4060e82d9401a6507988034ff)
-passed both the [six Lean comparisons](https://github.com/dgaz52/witsenhausen/actions/runs/50594874377)
-and the [separate benchmark proof](https://github.com/dgaz52/witsenhausen/actions/runs/50594887570).
+The seventh comparison target gives the classical benchmark at effort
+coefficient 1/25 and source standard deviation 5. The exact minimum satisfies
+
+`0.15619554276 < controlMinCost (1/25) 5 < 0.16692231010363374877`.
 
 ## Contribution and priority
 
@@ -61,11 +62,13 @@ state. The infimum in the formal statement ranges over all such pairs.
 
 ## Results submitted for comparison
 
-[Challenge.lean](Challenge.lean) states six results using Mathlib alone.
+[Challenge.lean](Challenge.lean) states seven results using Mathlib alone.
 It defines the finite algorithm, including its cutoff rules, table entries,
 tie breaking and interpretation of the returned data as real controls.
 [Solution.lean](Solution.lean) imports the proof library and supplies the
-remaining proofs. [comparator.json](comparator.json) names the six theorems.
+remaining constructive proofs. [BenchmarkSolution.lean](BenchmarkSolution.lean)
+imports both Solution and the numerical certificate. [comparator.json](comparator.json)
+selects the seven theorems.
 The solver itself is a concrete definition in both developments. No function
 in the Challenge has an omitted body.
 
@@ -186,7 +189,7 @@ individual optimal policy, a closed form or practical running time.
 budget. Proving that every operation of the implementation fits that budget
 remains open. No end-to-end runtime guarantee is claimed.
 
-## Additional numerical benchmark
+## Certified numerical benchmark
 
 At [revision 60eb0222](https://github.com/dgaz52/witsenhausen/blob/60eb0222cbd3e7b4060e82d9401a6507988034ff/Witsenhausen/SharpBenchmark.lean), Lean verified the interval
 `0.1561947 < controlMinCost (1/25) 5 < 0.16692231010542374877`.
@@ -195,10 +198,14 @@ The [successful benchmark run](https://github.com/dgaz52/witsenhausen/actions/ru
 checked both endpoints. The upper bound improves the one stated in
 [Theorem 10.1](https://hexagonmath.org/pdf/2612.02440v1#page=59).
 
-The [revised benchmark](Witsenhausen/SharpBenchmark.lean) targets the tighter
-interval `0.15619554276 < controlMinCost (1/25) 5 < 0.16692231010363374877`.
-Treat the revised endpoints as provisional unless **Verify full benchmark**
-has passed on the revision under consideration.
+The seventh target, [Witsenhausen.sharp_benchmark](Witsenhausen/SharpBenchmark.lean),
+tightens both endpoints to the interval above. The [corrected certificate
+run](https://github.com/dgaz52/witsenhausen/actions/runs/50685290606) checked
+the final proof and its axioms at revision `12732d71`, reusing compiled
+dependencies from the preceding run after checking their sources. This
+interval implies the earlier one. The seventh target uses the same
+`controlMinCost` as the general solver. Separate arithmetic estimates
+below have additional hypotheses and do not enter this theorem.
 
 In GitHub Actions, choose **Verify full benchmark** and **Run workflow**.
 The common job compiles shared modules, including the supplementary results.
@@ -208,7 +215,7 @@ and audits the axioms of the lower bound and interval theorems.
 The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 The workflow uses temporary compiled artifacts. Rerun all jobs if they expire.
 
-## Reproduction of the six comparison targets
+## Reproduction of the seven comparison targets
 
 Use Lean 4.36.0 and the Mathlib commit in [lake-manifest.json](lake-manifest.json).
 From the repository root, run the following on Linux with Git, Elan, Python 3
@@ -217,14 +224,16 @@ and bubblewrap configured for unprivileged user namespaces.
 ```sh
 python3 scripts/check-lean-sources.py
 lake exe cache get
-lake build
-bash scripts/verify-comparator.sh
+lake build Challenge BenchmarkSolution
+bash scripts/verify-comparator.sh full
 ```
 
-The six deliberate theorem proof holes in Challenge are expected. No solution proof
+The seven deliberate theorem proof holes in Challenge are expected. No solution proof
 may use a proof hole or an axiom beyond propext, Classical.choice and Quot.sound.
 On push, **Verify Lean formalization** runs the default build and Comparator
-on GitHub Actions. This checks the six targets separately from the benchmark.
+on GitHub Actions. The full job uses the submitted seven-target configuration.
+The core job runs `bash scripts/verify-comparator.sh core` on the original
+six targets for diagnostics. Only the full job checks all seven together.
 Use the output for the exact commit under review. A successful local check
 does not imply registration by [Palomar](https://palomar-registry.org/).
 
@@ -238,7 +247,7 @@ of the resulting benchmark controls and relates their cost to the rational
 series. This selection uses classical choice. It does not establish uniqueness
 or provide a finite evaluation bound for the limiting pair.
 
-These supplementary statements are separate from the six comparison targets.
+These supplementary statements are separate from the seven comparison targets.
 Check [Verify prescribed policy](https://github.com/dgaz52/witsenhausen/actions/workflows/policy.yml)
 for the build and axiom audit on the relevant revision.
 

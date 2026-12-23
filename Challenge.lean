@@ -612,4 +612,11 @@ theorem construction_equations :
 
 end Numeric
 
+/-- At effort coefficient 1/25 and source standard deviation 5, the global
+minimum lies strictly between the two certified decimal bounds. -/
+theorem sharp_benchmark :
+    0.15619554276 < controlMinCost (1/25) 5 ∧
+    controlMinCost (1/25) 5 < 0.16692231010363374877 := by
+  sorry
+
 end Witsenhausen
